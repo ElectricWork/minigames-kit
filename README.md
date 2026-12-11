@@ -2,7 +2,7 @@
 
 USBを挿すだけで遊べる、手のひらサイズのミニゲーム機キットです。
 
-- 説明書(Web版):https://hirokiumatani.github.io/minigames-kit/
+- 説明書(Web版):https://electricwork.github.io/minigames-kit/
 - 収録ゲーム:DODGE / JUMP / FLAPPY(ハイスコア保存つき)
 
 ## 中身
