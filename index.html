@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ミニゲーム集キット 説明書</title>
+<meta name="claude:search" content="RP2040-Zeroと0.96インチOLEDで作ったミニゲーム集キットの説明書ページ。遊び方、ボタン操作、収録ゲーム3本、配線図、困ったときの対処、Thonnyでの改造方法をスマホで読めるようにまとめている。白地に青のアクセントとドット風の見出しで、レトロゲームの取扱説明書のような見た目。">
+<meta name="description" content="USBを挿すだけで遊べる、RP2040-Zeroと0.96インチOLEDのミニゲーム集キット(DODGE・JUMP・FLAPPY)の説明書。遊び方、配線図、MicroPythonでの改造方法。">
+<meta property="og:title" content="ミニゲーム集キット 説明書">
+<meta property="og:description" content="USBを挿すだけで3つのゲームが遊べる、手のひらサイズの電子工作キット。">
+<meta property="og:image" content="https://hirokiumatani.github.io/minigames-kit/hero.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/* VOICE: friendly game-manual, clear for kids and parents
+   IDEA: the instruction booklet that came in a retro game box
+   PICTURE: the real kit photo, menu lit up
+   COLOUR and TYPE: white + ink, cobalt blue from the LED, yellow highlight; DotGothic16 headings, Noto Sans JP body
+   LAYOUT: one readable column, section links, cards stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#16181d,#eef1f8);--sub:light-dark(#4a5060,#b4bccd);--blue:light-dark(#1f4fb8,#7ea2ff);--panel:light-dark(#f2f4f8,#18203a);--line:light-dark(#d5d9e1,#2b3556);--yel:light-dark(#f6c945,#f6c945)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+h2{font-family:'DotGothic16',monospace;font-weight:400;font-size:28px;line-height:1.2;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:12px;height:12px;background:var(--blue);flex:none}
+section{padding:36px 0;border-top:1px solid var(--line)}
+p{margin:0 0 12px}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:28px 0 24px}
+.ttl{font-family:'DotGothic16',monospace;font-size:clamp(40px,11vw,64px);line-height:1;letter-spacing:2px;margin:0}
+.sub{font-weight:700;font-size:18px;margin:8px 0 18px}
+.hero img{width:100%;height:auto;aspect-ratio:1;border-radius:12px;display:block;background:var(--panel)}
+.lead{margin-top:16px;font-size:17px}
+.lead b{background:linear-gradient(transparent 60%,var(--yel) 60%);color:#16181d;padding:0 2px}
+</style>
+<header class="wrap hero">
+<h1 class="ttl">MINI GAMES</h1>
+<div class="sub">ミニゲーム集キット 説明書</div>
+<img src="hero.jpg" alt="ブレッドボードに組まれたミニゲーム集キット。左に画面、中央にボタン2つ、右にRP2040-Zero" width="900" height="900">
+<p class="lead">お買い上げありがとうございます。<b>USBケーブルを挿すだけ</b>で、すぐに3つのゲームが遊べます。</p>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;overflow-x:auto;max-width:760px;margin:0 auto;padding:6px max(5vw,16px);scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:var(--panel);outline:2px solid var(--blue)}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="目次"><div class="scroll">
+<a href="#play">あそびかた</a><a href="#buttons">ボタン</a><a href="#games">ゲーム</a><a href="#wiring">配線図</a><a href="#help">困ったとき</a><a href="#mod">改造</a><a href="#info">注意・連絡</a><a href="#shop">販売ページ</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{background:var(--panel);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
+.num{font-family:'DotGothic16',monospace;font-size:26px;color:#fff;background:var(--blue);width:44px;height:44px;border-radius:8px;display:grid;place-items:center}
+.need{border:2px solid var(--ink);border-radius:10px;padding:12px 16px;margin-top:14px}
+</style>
+<section id="play">
+<h2>あそびかた</h2>
+<ol class="steps">
+<li><span class="num">1</span><span>USB Type-Cケーブルを挿します。タイトルのあとにメニューが出ます。</span></li>
+<li><span class="num">2</span><span>左のボタン(A)でゲームを選び、右のボタン(B)でスタート。</span></li>
+<li><span class="num">3</span><span>ゲームオーバーになったら、A=もう一回 / B=メニューへ。</span></li>
+</ol>
+<div class="need"><b>別途ご用意ください:</b>USB Type-Cケーブルと、USB電源(パソコン・スマホの充電器・モバイルバッテリーなど)</div>
+</section>
+
+<style>
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pad{border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.btn{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:#2a2d33;box-shadow:inset 0 -5px 0 #111,0 3px 0 var(--line);display:grid;place-items:center;font-family:'DotGothic16',monospace;font-size:28px;color:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+<section id="buttons">
+<h2>ボタン操作</h2>
+<div class="pads">
+<div class="pad"><div class="btn" aria-hidden="true">A</div><b>左のボタン</b></div>
+<div class="pad"><div class="btn" aria-hidden="true">B</div><b>右のボタン</b></div>
+</div>
+<table class="stack">
+<thead><tr><th>場面</th><th>操作</th><th>はたらき</th></tr></thead>
+<tbody>
+<tr><td>メニュー</td><td>A / B</td><td>次のゲーム / スタート</td></tr>
+<tr><td>プレイ中</td><td>A+B 同時長押し</td><td>メニューに戻る</td></tr>
+<tr><td>メニュー</td><td>A+B 同時長押し</td><td>ハイスコアをリセット</td></tr>
+</tbody>
+</table>
+</section>
+
+<style>
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.game{border:2px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.game img{width:100%;height:auto;aspect-ratio:1;display:block;background:var(--panel)}
+.game div{padding:12px 14px}
+.gname{font-family:'DotGothic16',monospace;font-size:24px;line-height:1.1;margin:0 0 4px}
+.gkey{font-weight:700;color:var(--blue)}
+.note{background:var(--panel);border-radius:10px;padding:14px 16px;margin-top:16px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin:0 4px 0 10px;border:1px solid var(--line)}
+@media(max-width:600px){.games{grid-template-columns:minmax(0,1fr)}.game{flex-direction:row}.game img{width:40%;flex:none}}
+</style>
+<section id="games">
+<h2>収録ゲーム</h2>
+<div class="games">
+<article class="game"><img src="dodge.jpg" alt="DODGEのプレイ画面" width="560" height="560" loading="lazy"><div><h3 class="gname">DODGE</h3><p>落ちてくる岩をよけ続けよう。</p><span class="gkey">A=左 B=右</span></div></article>
+<article class="game"><img src="jump.jpg" alt="JUMPのプレイ画面" width="560" height="560" loading="lazy"><div><h3 class="gname">JUMP</h3><p>障害物を飛び越えて走れ。</p><span class="gkey">A/B=ジャンプ</span></div></article>
+<article class="game"><img src="flappy.jpg" alt="FLAPPYのプレイ画面" width="560" height="560" loading="lazy"><div><h3 class="gname">FLAPPY</h3><p>土管のすき間をくぐろう。</p><span class="gkey">A/B=はばたく</span></div></article>
+</div>
+<div class="note">
+<p><b>ハイスコアは自動で保存</b>され、電源を切っても消えません。メニューに各ゲームのベスト記録が表示されます。</p>
+<p style="margin:0">本体のLED:<span class="dot" style="background:#3b6cff"></span>プレイ中<span class="dot" style="background:#f6c945"></span>得点・新記録<span class="dot" style="background:#fff"></span>ゲームオーバー</p>
+</div>
+</section>
+
+<style>
+.pins{border:2px solid var(--ink);border-radius:12px;padding:10px 0;margin-bottom:14px}
+.pins h3{text-align:center;font-size:15px;margin:0 0 6px}
+.pin{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;padding:5px 16px}
+.pin.on{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.pin code{font-family:'DotGothic16',monospace;text-align:center;border:1px solid var(--ink);border-radius:4px;background:var(--bg)}
+.pin.on span{font-weight:700}
+.pin.off span{color:var(--sub)}
+ul.plain{margin:0;padding-left:1.2em}
+</style>
+<section id="wiring">
+<h2>配線図</h2>
+<p>線が外れてしまったときは、この表のとおりに挿し直してください。<b>必ずUSBを抜いてから</b>作業してください。</p>
+<div class="pins" id="pins"><h3>RP2040-Zero 左側の列(USBを上にしたとき)</h3></div>
+<ul class="plain">
+<li>GNDはOLEDとボタンの両方につながります(ブレッドボードの「−」の列にまとめています)。</li>
+<li>ピン名は基板に小さく印刷されています。</li>
+</ul>
+</section>
+
+<style>
+.qa{display:grid;gap:10px}
+.qa details{background:var(--panel);border-radius:10px;padding:0 16px}
+.qa summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px;list-style-position:outside}
+.qa summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.qa p{padding-bottom:6px}
+</style>
+<section id="help">
+<h2>困ったとき</h2>
+<div class="qa">
+<details><summary>画面が真っ暗</summary><p>USBを挿し直してください。それでも映らない場合は、OLEDのSDAとSCKの線が入れ替わっていないか確認してください(配線図を参照)。</p></details>
+<details><summary>ボタンが反応しない</summary><p>ボタン(12mmタクトスイッチ)をブレッドボードに奥までしっかり押し込んでください。</p></details>
+<details><summary>パソコンに「RPI-RP2」というドライブが出た</summary><p>基板のBOOTボタンを押しながら挿すと出ます。USBを挿し直せば元に戻ります。</p></details>
+<details><summary>ゲームが速すぎる・難しすぎる</summary><p>下の「改造してみよう」の方法で、各ゲームの速さを変えられます。</p></details>
+</div>
+</section>
+
+<style>
+.mods{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.mods li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.mods .num{font-size:22px}
+code.f{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--panel);padding:1px 6px;border-radius:4px}
+</style>
+<section id="mod">
+<h2>改造してみよう</h2>
+<p>プログラムは<b>MicroPython</b>で書かれていて、すべて本体の中に入っています。無料アプリ「Thonny」で中身を見たり書き換えたりできます。</p>
+<ol class="mods">
+<li><span class="num">1</span><span><a href="https://thonny.org/">thonny.org</a> からThonnyをインストールして、本体をパソコンにつなぎます。</span></li>
+<li><span class="num">2</span><span>Thonnyの右下で「MicroPython (Raspberry Pi Pico)」を選びます。</span></li>
+<li><span class="num">3</span><span>ファイルを開いて編集・保存し、USBを挿し直すと反映されます。</span></li>
+</ol>
+<table class="stack">
+<thead><tr><th>ファイル</th><th>中身</th></tr></thead>
+<tbody>
+<tr><td><code class="f">game_*.py</code></td><td>各ゲーム。速さや難しさの数字を変えてみよう</td></tr>
+<tr><td><code class="f">main.py</code></td><td>メニュー。新しいゲームを作ったら GAMES に追加</td></tr>
+<tr><td><code class="f">hw.py</code></td><td>ピン番号・ボタン・LEDの設定</td></tr>
+</tbody>
+</table>
+<p style="margin-top:12px">ソースコードはGitHubでも公開しています:<a href="https://github.com/HirokiUmatani/minigames-kit">github.com/HirokiUmatani/minigames-kit</a></p>
+<p style="color:var(--sub)">Thonnyにつないでいる間はゲームが止まります。動かなくなったら出品者にご連絡ください。元のプログラムをお送りします。</p>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{border:2px solid var(--ink);border-radius:12px;padding:14px 16px}
+.box h3{margin:0 0 6px;font-size:16px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+footer{padding:24px 0 40px;text-align:center;font-family:'DotGothic16',monospace;color:var(--sub)}
+</style>
+<section id="info">
+<h2>注意・お問い合わせ</h2>
+<div class="two">
+<div class="box"><h3>安全のために</h3><ul class="plain"><li>小さな部品があります。小さなお子さまの手の届かない所で保管してください。</li><li>金属の上や濡れた場所に置かないでください(ショートの原因になります)。</li></ul></div>
+<div class="box"><h3>お問い合わせ</h3><p style="margin:0">不具合やご質問は、お買い上げいただいたフリマアプリの取引メッセージからお気軽にどうぞ。</p></div>
+</div>
+</section>
+
+<style>
+.shop{background:var(--panel);border-radius:14px;padding:20px}
+.shop p{margin-bottom:14px}
+.links{display:grid;gap:10px}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;border-radius:10px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700}
+.buy:hover,.buy:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.buy span{font-size:13px;font-weight:400;opacity:.9}
+</style>
+<section id="shop">
+<h2>販売ページ</h2>
+<div class="shop">
+<p>このキットはフリマアプリで販売しています。プレゼントや、電子工作・プログラミングの入門にどうぞ。<br>お持ちの方は、出品者をフォローしていただくと新作が見つけやすくなります。</p>
+<div class="links">
+<a class="buy" href="https://jp.mercari.com/item/m83889209993">メルカリで見る<span>jp.mercari.com</span></a>
+<!-- Yahoo!フリマに出品したら、下の行のコメントを外してURLを入れる
+<a class="buy" href="YAHOO_URL">Yahoo!フリマで見る<span>paypayfleamarket.yahoo.co.jp</span></a>
+-->
+</div>
+</div>
+</section>
+</main>
+<footer>HAVE FUN!</footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--sub);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>
+{
+const pins=[
+['5V','(使わない)',0],['GND','OLED GND・ボタン GND',1],['3V3','OLED VDD',1],['GP29','(使わない)',0],['GP28','(使わない)',0],
+['GP27','OLED SCK',1],['GP26','OLED SDA',1],['GP15','右のボタン(B)',1],['GP14','左のボタン(A)',1]
+];
+const box=document.getElementById('pins');
+for(const [p,t,on] of pins){
+  const row=document.createElement('div');row.className='pin '+(on?'on':'off');
+  const c=document.createElement('code');c.textContent=p;
+  const s=document.createElement('span');s.textContent=t;
+  row.append(c,s);box.append(row);
+}
+}
+</script>
+</body>
+</html>
