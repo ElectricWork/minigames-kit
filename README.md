@@ -40,4 +40,4 @@ mpremote cp ssd1306.py hw.py scores.py game_dodge.py game_jump.py game_flappy.py
 - 各ゲームの速さ・難しさ:`game_*.py`
 - 新しいゲームを追加:`game_*.py` を作り、`main.py` の `GAMES` に追加
 - ピン番号:`hw.py`
-# -minigames-kit
+
